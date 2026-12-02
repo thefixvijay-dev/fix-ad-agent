@@ -41,11 +41,11 @@ async function metaFetch<T>(url: URL): Promise<T> {
   return body;
 }
 
-export async function completeMetaAuthorization(input: { userId: string; state: string; code: string }) {
-  const { userId, state, code } = input;
-  if (!userId || !code || !state) throw new Error('Authenticated user, OAuth state and authorization code are required.');
-  const stateValid = await consumeOAuthState(state, userId, 'meta');
-  if (!stateValid) throw new Error('OAuth state is invalid, expired, already used, or belongs to another user. Restart Meta connection.');
+export async function completeMetaAuthorization(input: { state: string; code: string }) {
+  const { state, code } = input;
+  if (!code || !state) throw new Error('OAuth state and authorization code are required.');
+  const userId = await consumeOAuthState(state, 'meta');
+  if (!userId) throw new Error('OAuth state is invalid, expired, or already used. Restart Meta connection.');
   const { graph } = metaEndpoints();
   const redirectUri = requiredEnv('META_REDIRECT_URI');
   const appId = requiredEnv('META_APP_ID');
