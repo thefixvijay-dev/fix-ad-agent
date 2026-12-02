@@ -33,6 +33,7 @@ export async function createMetaAuthorizationUrl(userId: string): Promise<string
 
 interface TokenResponse { access_token: string; token_type: string; expires_in?: number; error?: { message?: string; code?: number } }
 interface MetaProfile { id: string; name?: string }
+interface MetaPermission { permission: string; status: 'granted'|'declined'|'expired' }
 
 async function metaFetch<T>(url: URL): Promise<T> {
   const response = await fetch(url, { signal: AbortSignal.timeout(20000) });
@@ -69,14 +70,19 @@ export async function completeMetaAuthorization(input: { state: string; code: st
   profileUrl.searchParams.set('access_token', accessToken);
   const profile = await metaFetch<MetaProfile>(profileUrl);
   if (!profile.id) throw new Error('Meta profile response did not include a user ID.');
+  const permissionsUrl = new URL(`${graph}/me/permissions`);
+  permissionsUrl.searchParams.set('access_token', accessToken);
+  const permissionResponse = await metaFetch<{ data: MetaPermission[] }>(permissionsUrl);
+  const grantedScopes = permissionResponse.data.filter((item) => item.status === 'granted').map((item) => item.permission);
+  if (!grantedScopes.includes('ads_read')) throw new Error('The Meta account did not grant ads_read. Disconnect and reconnect with the required permission.');
   const expiresIn = longToken.expires_in ?? shortToken.expires_in;
   const tokenExpiresAt = expiresIn ? new Date(Date.now() + expiresIn * 1000) : undefined;
   const connection = await saveMetaConnection({
     userId, metaUserId: profile.id, accountName: profile.name,
     encryptedAccessToken: encryptToken(accessToken),
-    tokenExpiresAt, grantedScopes: SCOPES,
+    tokenExpiresAt, grantedScopes,
   });
-  return { connectionId: connection.id, metaUserId: profile.id, name: profile.name ?? null, tokenExpiresAt: tokenExpiresAt?.toISOString() ?? null, scopesRequested: SCOPES };
+  return { connectionId: connection.id, metaUserId: profile.id, name: profile.name ?? null, tokenExpiresAt: tokenExpiresAt?.toISOString() ?? null, grantedScopes };
 }
 
 export { SCOPES as META_REQUESTED_SCOPES };
