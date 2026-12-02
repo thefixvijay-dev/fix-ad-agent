@@ -137,7 +137,7 @@ async function finishMetaLogin(transactionHash: string, metaCode: string) {
 }
 
 export function mountMcpOAuth(app: Express) {
-  app.use(cors({origin:false}));
+  app.use('/.well-known',cors());
   app.use(express.urlencoded({extended:false,limit:'16kb'}));
   app.use(express.json({limit:'32kb'}));
 
@@ -168,7 +168,7 @@ export function mountMcpOAuth(app: Express) {
   }));
 
   // Dynamic client registration: public clients only; redirect URIs are strictly validated.
-  app.post('/register',rateLimit({windowMs:60*60*1000,max:20,standardHeaders:true,legacyHeaders:false}),async(req,res)=>{
+  app.post('/register',cors(),rateLimit({windowMs:60*60*1000,max:20,standardHeaders:true,legacyHeaders:false}),async(req,res)=>{
     try {
       const body=req.body as {client_name?:string;redirect_uris?:unknown;token_endpoint_auth_method?:string};
       if(body.token_endpoint_auth_method && body.token_endpoint_auth_method!=='none') return res.status(400).json({error:'invalid_client_metadata'});
@@ -233,7 +233,7 @@ export function mountMcpOAuth(app: Express) {
     }
   });
 
-  app.post('/token',rateLimit({windowMs:15*60*1000,max:50,standardHeaders:true,legacyHeaders:false}),async(req,res)=>{
+  app.post('/token',cors(),rateLimit({windowMs:15*60*1000,max:50,standardHeaders:true,legacyHeaders:false}),async(req,res)=>{
     res.setHeader('Cache-Control','no-store');
     try {
       const body=req.body as Record<string,string>;
@@ -272,7 +272,7 @@ export function mountMcpOAuth(app: Express) {
     } catch(error) { console.error('[MCP OAuth] token exchange failed',error); return res.status(500).json({error:'server_error'}); }
   });
 
-  app.post('/revoke',rateLimit({windowMs:15*60*1000,max:50,standardHeaders:true,legacyHeaders:false}),async(req,res)=>{
+  app.post('/revoke',cors(),rateLimit({windowMs:15*60*1000,max:50,standardHeaders:true,legacyHeaders:false}),async(req,res)=>{
     try {
       const token=typeof req.body?.token==='string'?req.body.token:'';
       if(token) await db.query('UPDATE mcp_oauth_tokens SET revoked_at=NOW() WHERE token_hash=$1',[sha256(token)]);
