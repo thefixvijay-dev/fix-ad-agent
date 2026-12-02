@@ -297,7 +297,7 @@ async function issueTokens(res:Response,clientId:string,userId:string,scopes:str
 export async function authenticateMcpBearer(req:Request,res:Response,next:NextFunction) {
   const authorization=req.header('authorization')??'';
   const match=/^Bearer ([A-Za-z0-9_-]{40,})$/.exec(authorization);
-  if(!match) return res.status(401).set('WWW-Authenticate','Bearer realm="Fix Ad Agent", resource_metadata="https://fix-ad-agent.onrender.com/.well-known/oauth-protected-resource/mcp"').json({error:'unauthorized'});
+  if(!match) return res.status(401).set('WWW-Authenticate',`Bearer realm="Fix Ad Agent", resource_metadata="${new URL("/.well-known/oauth-protected-resource/mcp", publicBase()).toString()}"`).json({error:'unauthorized'});
   try {
     const result=await db.query<{user_id:string;scopes:string[];resource:string|null}>(
       `SELECT user_id,scopes,resource FROM mcp_oauth_tokens
