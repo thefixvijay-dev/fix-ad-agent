@@ -23,17 +23,19 @@ function env(name: string): string {
 
 function publicBase(): URL {
   const url = new URL(env('PUBLIC_BASE_URL'));
-  if (url.protocol !== 'https:' && url.hostname !== 'localhost') throw new Error('PUBLIC_BASE_URL must use HTTPS.');
+  if ((url.protocol !== 'https:' && url.hostname !== 'localhost') || url.username || url.password || url.search || url.hash || url.pathname !== '/') throw new Error('PUBLIC_BASE_URL must be an HTTPS origin without credentials, path, query or fragment.');
   return url;
 }
 
 function metaConfig() {
   const version = env('META_GRAPH_API_VERSION');
   if (!/^v\\d+\\.\\d+$/.test(version)) throw new Error('META_GRAPH_API_VERSION must use a supported vNN.N value.');
+  const callback = new URL(env('META_MCP_REDIRECT_URI'));
+  if (callback.protocol !== 'https:' || callback.username || callback.password || callback.hash) throw new Error('META_MCP_REDIRECT_URI must be a valid HTTPS callback URL without credentials or a fragment.');
   return {
     graph: `https://graph.facebook.com/${version}`,
     dialog: `https://www.facebook.com/${version}/dialog/oauth`,
-    callback: env('META_MCP_REDIRECT_URI'),
+    callback: callback.toString(),
     appId: env('META_APP_ID'),
     appSecret: env('META_APP_SECRET'),
   };
@@ -175,7 +177,7 @@ export function mountMcpOAuth(app: Express) {
       if(!Array.isArray(body.redirect_uris)||body.redirect_uris.length<1||body.redirect_uris.length>10) return res.status(400).json({error:'invalid_redirect_uri'});
       const redirects=body.redirect_uris.filter((x):x is string=>typeof x==='string');
       if(redirects.length!==body.redirect_uris.length||redirects.some(uri=>{
-        try { const u=new URL(uri); return !(u.protocol==='https:' || ['localhost','127.0.0.1','[::1]'].includes(u.hostname)); } catch { return true; }
+        try { const u=new URL(uri); return !(u.protocol==='https:' || ['localhost','127.0.0.1','[::1]'].includes(u.hostname)) || !!u.username || !!u.password || !!u.hash; } catch { return true; }
       })) return res.status(400).json({error:'invalid_redirect_uri'});
       const clientId=randomUUID();
       const name=typeof body.client_name==='string'?body.client_name.slice(0,120):'MCP Client';
