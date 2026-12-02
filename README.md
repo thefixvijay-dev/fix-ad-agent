@@ -16,7 +16,10 @@ Do not merge this branch into `main`, deploy it to the public service, or advert
 - One-time, expiring OAuth state values stored as SHA-256 hashes and bound to the initiating user.
 - Meta authorization-code exchange, long-lived token exchange, profile lookup, and actual granted-permission lookup.
 - Meta Marketing API helpers for ad accounts, campaigns, daily campaign insights, campaign status and daily budget.
-- Meta OAuth Express routes. These are exported from `src/meta/oauth-routes.ts` but are deliberately **not mounted** until a verified MCP/OIDC authentication middleware and authenticated user-ID resolver are supplied.
+- MCP OAuth endpoints: `/.well-known/oauth-authorization-server`, `/.well-known/oauth-protected-resource/mcp`, `/register`, `/authorize`, `/token`, `/revoke`.
+- Meta sign-in as the user identity step, with a short-lived, one-time server-side login transaction and an OAuth callback at `/auth/mcp/meta/callback`.
+- Authenticated HTTP MCP tools for real ad accounts, campaigns, campaign/ad set/ad insights, daily/weekly/monthly/custom reports, cost metrics, age/gender audience breakdowns, placement breakdowns, audit history, and data coverage.
+- Per-request bearer-token verification and tenant scoping: account connections are loaded only for the authenticated user.
 - CI checks for TypeScript and token-encryption tests.
 
 ## Required environment variables
@@ -26,7 +29,8 @@ See `.env.example`. Never commit `.env` or put secrets in source code.
 - `DATABASE_URL`: Neon PostgreSQL connection string.
 - `META_APP_ID` and `META_APP_SECRET`: Meta Developer App credentials. Keep the secret only in Render's secret environment variables.
 - `META_GRAPH_API_VERSION`: a currently supported Graph API version, in `vNN.N` format.
-- `META_REDIRECT_URI`: must exactly match the OAuth callback URL configured in the Meta Developer App.
+- `META_REDIRECT_URI`: legacy Meta callback for the separate Meta connection flow.
+- `META_MCP_REDIRECT_URI`: `https://fix-ad-agent.onrender.com/auth/mcp/meta/callback`; add this exact URL to Valid OAuth Redirect URIs in the Meta Developer App.
 - `TOKEN_ENCRYPTION_KEY`: 32 random bytes represented as 64 hexadecimal characters. Keep stable and private; losing it makes stored tokens unreadable.
 
 Generate an encryption key locally with PowerShell:
