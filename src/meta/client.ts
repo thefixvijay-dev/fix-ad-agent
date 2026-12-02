@@ -30,18 +30,40 @@ async function request<T>(path: string, token: string, params: Record<string,str
 interface Page<T> { data: T[]; paging?: { next?: string; cursors?: { after?: string } } }
 export interface MetaAdAccount { id: string; account_id?: string; name?: string; currency?: string; timezone_name?: string; account_status?: number }
 
+async function fetchAllPages<T>(path: string, token: string, params: Record<string,string>, pageSize = 100): Promise<T[]> {
+  const rows: T[] = [];
+  let after: string | undefined;
+  let pageCount = 0;
+  do {
+    const pageParams = { ...params, limit: String(pageSize), ...(after ? { after } : {}) };
+    const page = await request<Page<T>>(path, token, pageParams);
+    rows.push(...page.data);
+    after = page.paging?.cursors?.after;
+    pageCount += 1;
+    if (pageCount >= 100 && after) throw new Error('Meta pagination exceeded 100 pages; narrow the requested date range or account scope.');
+  } while (after);
+  return rows;
+}
+
 export async function getAdAccounts(token: string): Promise<MetaAdAccount[]> {
-  const result = await request<Page<MetaAdAccount>>('me/adaccounts', token, { fields: 'id,account_id,name,currency,timezone_name,account_status', limit: '100' });
-  return result.data;
+  return fetchAllPages<MetaAdAccount>('me/adaccounts', token, {
+    fields: 'id,account_id,name,currency,timezone_name,account_status',
+  });
 }
 
 export async function getCampaigns(token: string, accountId: string) {
-  const result = await request<Page<Record<string,unknown>>>(`${accountId}/campaigns`, token, { fields: 'id,name,objective,status,effective_status,daily_budget,lifetime_budget,buying_type', limit: '100' });
-  return result.data;
+  return fetchAllPages<Record<string,unknown>>(`${accountId}/campaigns`, token, {
+    fields: 'id,name,objective,status,effective_status,daily_budget,lifetime_budget,buying_type',
+  });
 }
 
 export async function getInsights(token: string, accountId: string, since: string, until: string) {
-  return request<Page<Record<string,unknown>>>(`${accountId}/insights`, token, { level: 'campaign', time_increment: '1', time_range: JSON.stringify({ since, until }), fields: 'account_id,campaign_id,campaign_name,date_start,date_stop,spend,impressions,reach,clicks,inline_link_clicks,actions,action_values,cpm,cpc,ctr,frequency', limit: '500' });
+  return fetchAllPages<Record<string,unknown>>(`${accountId}/insights`, token, {
+    level: 'campaign',
+    time_increment: '1',
+    time_range: JSON.stringify({ since, until }),
+    fields: 'account_id,campaign_id,campaign_name,date_start,date_stop,spend,impressions,reach,clicks,inline_link_clicks,actions,action_values,cpm,cpc,ctr,frequency',
+  }, 500);
 }
 
 export async function updateCampaignStatus(token: string, campaignId: string, status: 'ACTIVE'|'PAUSED') {
