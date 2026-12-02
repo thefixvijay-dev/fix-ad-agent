@@ -30,3 +30,10 @@ export async function revokeMetaConnection(userId: string, connectionId: string)
   const result = await db.query('UPDATE meta_connections SET status=$3, encrypted_access_token=$4, updated_at=NOW() WHERE user_id=$1 AND id=$2 AND status<>$3', [userId,connectionId,'revoked','']);
   return result.rowCount === 1;
 }
+export async function listActiveMetaConnectionsWithTokens(userId: string) {
+  const result = await db.query<MetaConnectionRow>(
+    `SELECT * FROM meta_connections WHERE user_id=$1 AND status='active' ORDER BY created_at DESC`,
+    [userId],
+  );
+  return result.rows;
+}
