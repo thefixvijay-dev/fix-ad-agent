@@ -7,7 +7,7 @@
   "scripts": {
     "start": "tsx src/index.ts",
     "typecheck": "tsc --noEmit",
-    "test": "npm run typecheck",
+    "test": "tsx --test tests/token-crypto.test.ts",
     "db:migrate": "tsx scripts/migrate.ts"
   },
   "dependencies": {
