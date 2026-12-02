@@ -12,13 +12,16 @@ export class MetaApiError extends Error {
 async function request<T>(path: string, token: string, params: Record<string,string> = {}, method: 'GET'|'POST' = 'GET'): Promise<T> {
   if (!token) throw new Error('A user-authorized Meta access token is required.');
   const url = new URL(`${graphBase()}/${path.replace(/^\//, '')}`);
-  const headers: Record<string,string> = { Accept: 'application/json' };
+  const headers: Record<string,string> = { Accept: 'application/json', Authorization: `Bearer ${token}` };
+  const appSecret = process.env.META_APP_SECRET;
+  if (!appSecret) throw new Error('META_APP_SECRET is not configured.');
+  url.searchParams.set('appsecret_proof', createHmac('sha256', appSecret).update(token).digest('hex'));
   let body: URLSearchParams | undefined;
   if (method === 'GET') {
     for (const [k,v] of Object.entries(params)) url.searchParams.set(k,v);
-    url.searchParams.set('access_token', token);
+    // Access token is sent in the Authorization header, not the URL.
   } else {
-    body = new URLSearchParams({ ...params, access_token: token });
+    body = new URLSearchParams(params);
     headers['Content-Type'] = 'application/x-www-form-urlencoded';
   }
   const response = await fetch(url, { method, headers, body, signal: AbortSignal.timeout(20000) });
@@ -57,12 +60,13 @@ export async function getCampaigns(token: string, accountId: string) {
   });
 }
 
-export async function getInsights(token: string, accountId: string, since: string, until: string) {
+export async function getInsights(token: string, accountId: string, since: string, until: string, level: 'campaign'|'adset'|'ad' = 'campaign', breakdowns?: string) {
   return fetchAllPages<Record<string,unknown>>(`${accountId}/insights`, token, {
-    level: 'campaign',
+    level,
     time_increment: '1',
     time_range: JSON.stringify({ since, until }),
-    fields: 'account_id,campaign_id,campaign_name,date_start,date_stop,spend,impressions,reach,clicks,inline_link_clicks,actions,action_values,cpm,cpc,ctr,frequency',
+    fields: 'account_id,campaign_id,campaign_name,adset_id,adset_name,ad_id,ad_name,date_start,date_stop,spend,impressions,reach,clicks,inline_link_clicks,actions,action_values,cpm,cpc,ctr,frequency',
+    ...(breakdowns ? { breakdowns } : {}),
   }, 500);
 }
 
