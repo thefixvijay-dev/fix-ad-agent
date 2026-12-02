@@ -11,7 +11,7 @@ const VERSION='6.0.0-live-reporting';
 function fail(message:string) { return {content:[{type:'text' as const,text:message}],isError:true}; }
 function result(value:unknown) { return {content:[{type:'text' as const,text:JSON.stringify(value)}]}; }
 function validDate(value:string) {
-  return /^\\d{4}-\\d{2}-\\d{2}$/.test(value) && !Number.isNaN(Date.parse(value+'T00:00:00Z')) &&
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value+'T00:00:00Z')) &&
     new Date(value+'T00:00:00Z').toISOString().slice(0,10)===value;
 }
 function range(kind:'daily'|'weekly'|'monthly',start?:string,end?:string) {
