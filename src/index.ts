@@ -4,6 +4,8 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { createMcpExpressApp } from "@modelcontextprotocol/sdk/server/express.js";
 import { z } from "zod";
+import { mountMcpOAuth, authenticateMcpBearer, authenticatedUserId } from "./auth/mcp-oauth.js";
+import { createLiveMcpServer } from "./live-server.js";
 
 // ======================================================
 // META ADS INTELLIGENCE AI AGENT
@@ -1355,8 +1357,10 @@ async function main() {
       host: "0.0.0.0",
     });
 
-    app.post("/mcp", async (req, res) => {
-      const server = createMcpServer();
+    mountMcpOAuth(app);
+
+    app.post("/mcp", authenticateMcpBearer, async (req, res) => {
+      const server = createLiveMcpServer(authenticatedUserId(res));
 
       const transport = new StreamableHTTPServerTransport({
         sessionIdGenerator: undefined,
@@ -1398,7 +1402,7 @@ async function main() {
     app.listen(port, "0.0.0.0", () => {
       console.error(`${SERVER_NAME} HTTP server running on port ${port}`);
       console.error("MCP endpoint: /mcp");
-      console.error(`Data mode: ${DATA_MODE}`);
+      console.error("Data mode: LIVE_REPORTING (OAuth protected)");
     });
 
     return;
