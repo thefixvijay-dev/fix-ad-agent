@@ -59,6 +59,9 @@ CREATE TABLE IF NOT EXISTS audit_logs (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+ALTER TABLE oauth_states ADD COLUMN IF NOT EXISTS user_id UUID REFERENCES app_users(id) ON DELETE CASCADE;
+ALTER TABLE oauth_states ADD COLUMN IF NOT EXISTS consumed_at TIMESTAMPTZ;
+
 CREATE INDEX IF NOT EXISTS idx_meta_connections_user ON meta_connections(user_id);
 CREATE INDEX IF NOT EXISTS idx_oauth_states_expiry ON oauth_states(expires_at);
 CREATE INDEX IF NOT EXISTS idx_campaign_drafts_user ON campaign_drafts(user_id, created_at DESC);
