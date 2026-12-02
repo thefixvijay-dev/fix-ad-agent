@@ -1,5 +1,5 @@
-import { createOAuthState, consumeOAuthState } from './oauth-state.js';
-import { encryptToken } from './token-crypto.js';
+import { createOAuthState, consumeOAuthState } from '../security/oauth-state.js';
+import { encryptToken } from '../security/token-crypto.js';
 import { saveMetaConnection } from '../repositories/meta-connections.js';
 
 const META_DIALOG = 'https://www.facebook.com/vXX.X/dialog/oauth';
