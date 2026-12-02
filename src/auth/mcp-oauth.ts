@@ -47,6 +47,16 @@ function redirectAllowed(requested: string, registered: string): boolean {
   } catch { return false; }
 }
 
+function redirectUriMatches(requested: string, registered: string): boolean {
+  if (requested === registered) return true;
+  try {
+    const a = new URL(requested), b = new URL(registered);
+    const loopbacks = new Set(['localhost','127.0.0.1','[::1]']);
+    return loopbacks.has(a.hostname) && a.hostname === b.hostname &&
+      a.protocol === b.protocol && a.pathname === b.pathname && a.search === b.search;
+  } catch { return false; }
+}
+
 function safeClientRedirect(uri: string, state?: string, values: Record<string,string> = {}): string {
   const target = new URL(uri);
   for (const [key,value] of Object.entries(values)) target.searchParams.set(key,value);
