@@ -5,7 +5,7 @@ import { db } from '../src/db.js';
 
 async function main() {
   const files = (await readdir(resolve('migrations')))
-    .filter((name) => /^\\d+_[a-z0-9_-]+\\.sql$/i.test(name))
+    .filter((name) => /^\d+_[a-z0-9_-]+\.sql$/i.test(name))
     .sort();
   for (const file of files) {
     const sql = await readFile(resolve('migrations', file), 'utf8');
