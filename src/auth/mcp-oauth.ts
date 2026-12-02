@@ -29,7 +29,7 @@ function publicBase(): URL {
 
 function metaConfig() {
   const version = env('META_GRAPH_API_VERSION');
-  if (!/^v\\d+\\.\\d+$/.test(version)) throw new Error('META_GRAPH_API_VERSION must use a supported vNN.N value.');
+  if (!/^v\d+\.\d+$/.test(version)) throw new Error('META_GRAPH_API_VERSION must use a supported vNN.N value.');
   const callback = new URL(env('META_MCP_REDIRECT_URI'));
   if (callback.protocol !== 'https:' || callback.username || callback.password || callback.hash) throw new Error('META_MCP_REDIRECT_URI must be a valid HTTPS callback URL without credentials or a fragment.');
   return {
