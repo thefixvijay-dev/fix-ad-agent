@@ -55,7 +55,9 @@ export function mountMetaOAuthRoutes(app: Express, requireUser: RequestHandler, 
     try {
       const userId = getUserId(request);
       if (!userId) return response.status(401).json({ error: 'Authentication required.' });
-      const connectionId = request.params.connectionId;
+      const rawConnectionId = request.params.connectionId;
+      const connectionId = Array.isArray(rawConnectionId) ? rawConnectionId[0] : rawConnectionId;
+      if (!connectionId) return response.status(400).json({ error: 'Connection ID is required.' });
       const revoked = await revokeMetaConnection(userId, connectionId);
       return response.status(revoked ? 200 : 404).json({ success: revoked });
     } catch (error) {
