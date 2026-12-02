@@ -19,6 +19,15 @@ function createMcpServer() {
 const server = new McpServer({
   name: SERVER_NAME,
   version: VERSION,
+  title: "Fix Ad Agent",
+  description: "AI-powered Meta Ads reporting and campaign management assistant.",
+  icons: [
+    {
+      src: "https://raw.githubusercontent.com/thefixvijay-dev/fix-ad-agent/main/assets/fix-ad-agent-logo.png",
+      mimeType: "image/png",
+      sizes: ["any"],
+    },
+  ],
 });
 
 // ======================================================
