@@ -1,6 +1,8 @@
-import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import type { Express, Request, Response, NextFunction } from 'express';
 import express from 'express';
+import cors from 'cors';
+import { rateLimit } from 'express-rate-limit';
 import { db } from '../db.js';
 import { encryptToken } from '../security/token-crypto.js';
 import { saveMetaConnection } from '../repositories/meta-connections.js';
@@ -135,6 +137,7 @@ async function finishMetaLogin(transactionHash: string, metaCode: string) {
 }
 
 export function mountMcpOAuth(app: Express) {
+  app.use(cors({origin:false}));
   app.use(express.urlencoded({extended:false,limit:'16kb'}));
   app.use(express.json({limit:'32kb'}));
 
@@ -165,7 +168,7 @@ export function mountMcpOAuth(app: Express) {
   }));
 
   // Dynamic client registration: public clients only; redirect URIs are strictly validated.
-  app.post('/register',async(req,res)=>{
+  app.post('/register',rateLimit({windowMs:60*60*1000,max:20,standardHeaders:true,legacyHeaders:false}),async(req,res)=>{
     try {
       const body=req.body as {client_name?:string;redirect_uris?:unknown;token_endpoint_auth_method?:string};
       if(body.token_endpoint_auth_method && body.token_endpoint_auth_method!=='none') return res.status(400).json({error:'invalid_client_metadata'});
@@ -182,7 +185,7 @@ export function mountMcpOAuth(app: Express) {
   });
 
   // Authorization starts with Meta login. The PKCE challenge is retained server-side.
-  app.get('/authorize',async(req,res)=>{
+  app.get('/authorize',rateLimit({windowMs:15*60*1000,max:60,standardHeaders:true,legacyHeaders:false}),async(req,res)=>{
     try {
       const clientId=String(req.query.client_id??'');
       const redirectUri=String(req.query.redirect_uri??'');
@@ -230,7 +233,7 @@ export function mountMcpOAuth(app: Express) {
     }
   });
 
-  app.post('/token',async(req,res)=>{
+  app.post('/token',rateLimit({windowMs:15*60*1000,max:50,standardHeaders:true,legacyHeaders:false}),async(req,res)=>{
     res.setHeader('Cache-Control','no-store');
     try {
       const body=req.body as Record<string,string>;
@@ -239,17 +242,17 @@ export function mountMcpOAuth(app: Express) {
       const client=await db.query('SELECT client_id FROM mcp_oauth_clients WHERE client_id=$1',[clientId]);
       if(!client.rowCount) return res.status(401).json({error:'invalid_client'});
       if(body.grant_type==='authorization_code') {
-        if(!body.code||!body.code_verifier) return res.status(400).json({error:'invalid_request'});
+        if(!body.code||!body.code_verifier||!body.redirect_uri||! /^[A-Za-z0-9._~-]{43,128}$/.test(body.code_verifier)) return res.status(400).json({error:'invalid_request'});
         const codeHash=sha256(body.code);
+        const verifierDigest=createHash('sha256').update(body.code_verifier).digest('base64url');
         const result=await db.query<{user_id:string;redirect_uri:string;code_challenge:string;resource:string|null;scopes:string[]}>(
           `UPDATE mcp_authorization_codes SET consumed_at=NOW()
            WHERE code_hash=$1 AND client_id=$2 AND consumed_at IS NULL AND expires_at>NOW()
-             AND redirect_uri=$3 RETURNING user_id,redirect_uri,code_challenge,resource,scopes`,
-          [codeHash,clientId,body.redirect_uri],
+             AND redirect_uri=$3 AND code_challenge=$4 RETURNING user_id,redirect_uri,code_challenge,resource,scopes`,
+          [codeHash,clientId,body.redirect_uri,verifierDigest],
         );
         const grant=result.rows[0];
-        const verifierDigest=createHash('sha256').update(body.code_verifier).digest('base64url');
-        if(!grant||!timingSafeEqual(Buffer.from(verifierDigest),Buffer.from(grant.code_challenge))) return res.status(400).json({error:'invalid_grant'});
+        if(!grant) return res.status(400).json({error:'invalid_grant'});
         return issueTokens(res,clientId,grant.user_id,grant.scopes,grant.resource);
       }
       if(body.grant_type==='refresh_token') {
@@ -269,7 +272,7 @@ export function mountMcpOAuth(app: Express) {
     } catch(error) { console.error('[MCP OAuth] token exchange failed',error); return res.status(500).json({error:'server_error'}); }
   });
 
-  app.post('/revoke',async(req,res)=>{
+  app.post('/revoke',rateLimit({windowMs:15*60*1000,max:50,standardHeaders:true,legacyHeaders:false}),async(req,res)=>{
     try {
       const token=typeof req.body?.token==='string'?req.body.token:'';
       if(token) await db.query('UPDATE mcp_oauth_tokens SET revoked_at=NOW() WHERE token_hash=$1',[sha256(token)]);
