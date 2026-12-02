@@ -1343,7 +1343,7 @@ async function main() {
 
   if (transportMode === "http") {
     const app = createMcpExpressApp({
-      host: "127.0.0.1",
+      host: "0.0.0.0",
     });
 
     app.post("/mcp", async (req, res) => {
@@ -1386,7 +1386,7 @@ async function main() {
 
     const port = Number(process.env.PORT || 3000);
 
-    app.listen(port, "127.0.0.1", () => {
+    app.listen(port, "0.0.0.0", () => {
       console.error(`${SERVER_NAME} HTTP server running on port ${port}`);
       console.error("MCP endpoint: /mcp");
       console.error(`Data mode: ${DATA_MODE}`);
