@@ -1,3 +1,5 @@
+import { createHmac } from 'node:crypto';
+
 const graphVersion = (process.env.META_GRAPH_API_VERSION || '').trim();
 
 function graphBase(): string {
