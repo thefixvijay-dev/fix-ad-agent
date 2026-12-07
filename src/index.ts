@@ -6,6 +6,7 @@ import { createMcpExpressApp } from "@modelcontextprotocol/sdk/server/express.js
 import { z } from "zod";
 import { mountMcpOAuth, authenticateMcpBearer, authenticatedUserId } from "./auth/mcp-oauth.js";
 import { createLiveMcpServer } from "./live-server.js";
+import { legalPage, privacyPolicy, termsOfService, dataDeletion } from "./legal-pages.js";
 
 // ======================================================
 // META ADS INTELLIGENCE AI AGENT
@@ -1358,6 +1359,9 @@ async function main() {
     });
 
     mountMcpOAuth(app);
+    app.get("/privacy", (_req, res) => res.type("html").send(legalPage("Privacy Policy", privacyPolicy)));
+    app.get("/terms", (_req, res) => res.type("html").send(legalPage("Terms of Service", termsOfService)));
+    app.get("/data-deletion", (_req, res) => res.type("html").send(legalPage("Data Deletion Instructions", dataDeletion)));
 
     app.post("/mcp", authenticateMcpBearer, async (req, res) => {
       const server = createLiveMcpServer(authenticatedUserId(res));
