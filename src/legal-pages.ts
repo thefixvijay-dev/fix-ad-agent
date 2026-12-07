@@ -1,0 +1,24 @@
+const shell = (title: string, body: string) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title} — Fix Ad Agent</title><style>body{font:16px/1.65 system-ui,sans-serif;max-width:850px;margin:48px auto;padding:0 20px;color:#202124}h1{line-height:1.2}h2{margin-top:28px}a{color:#1558b0}</style></head><body><h1>${title}</h1><p><strong>Fix Ad Agent</strong></p>${body}<hr><p>Contact: <a href="mailto:thefixvijay@gmail.com">thefixvijay@gmail.com</a></p></body></html>`;
+export function legalPage(title: string, body: string): string { return shell(title, body); }
+export const privacyPolicy = `
+<p>Last updated: December 7, 2026</p>
+<p>Fix Ad Agent is a tool intended to help authorized users connect Meta accounts and work with advertising account information through an MCP client.</p>
+<h2>Information we process</h2><p>When you connect an account, the service may process account identifiers, profile information returned by Meta, granted permissions, advertising account and campaign data, and access tokens required to provide the service. The service may also process technical logs and authentication/session information needed for security and operation.</p>
+<h2>How information is used</h2><p>Information is used to authenticate users, connect authorized Meta accounts, retrieve advertising data requested by the user, provide reporting and campaign-management functions, maintain security, and troubleshoot the service. We do not sell personal information.</p>
+<h2>Storage and security</h2><p>Access tokens are intended to be stored encrypted using server-side encryption keys. Access is restricted to service operations. No internet service can guarantee absolute security; users should disconnect the app if they no longer want it to access their Meta account.</p>
+<h2>Sharing</h2><p>Information is processed by the hosting, database, and AI/MCP services needed to operate the product, and by Meta when the user authorizes Meta access. Data is not shared for unrelated advertising purposes.</p>
+<h2>Retention and choices</h2><p>Information is retained only as needed to provide and secure the service, or as required by law. You may revoke the app's access in your Meta settings and request deletion using the instructions on our <a href="/data-deletion">Data Deletion Instructions</a> page.</p>
+<h2>Children</h2><p>This service is not intended for children under 13.</p>
+<h2>Changes</h2><p>This policy may be updated. The latest version will be published on this page.</p>`;
+export const termsOfService = `
+<p>Last updated: December 7, 2026</p>
+<h2>Use of the service</h2><p>Fix Ad Agent provides tools for authorized users to access and analyze Meta advertising information and, where enabled, manage advertising assets. You must use only accounts and assets you own or are authorized to manage.</p>
+<h2>Authorization and responsibility</h2><p>You are responsible for safeguarding your credentials, maintaining valid permissions, reviewing all proposed campaign changes, and complying with Meta's terms, advertising policies, and applicable laws. You remain responsible for budgets, targeting, creative, publication, and campaign outcomes.</p>
+<h2>No guarantee</h2><p>The service is provided on an "as is" and "as available" basis. Reports may be delayed or affected by Meta API availability, permissions, or data limitations. We do not guarantee advertising performance or uninterrupted availability.</p>
+<h2>Prohibited use</h2><p>You must not use the service for unlawful activity, unauthorized access, abuse, or attempts to bypass platform restrictions or security controls.</p>
+<h2>Suspension and changes</h2><p>Access may be limited where needed to protect users, comply with law, or maintain the service. These terms may be updated by publishing a revised version here.</p>`;
+export const dataDeletion = `
+<p>Last updated: December 7, 2026</p>
+<p>You can request deletion of information associated with Fix Ad Agent at any time.</p>
+<ol><li>First, remove or revoke Fix Ad Agent's access from your Facebook account's business integrations or app settings.</li><li>Send an email to <a href="mailto:thefixvijay@gmail.com?subject=Fix%20Ad%20Agent%20data%20deletion">thefixvijay@gmail.com</a> with the subject <strong>Fix Ad Agent data deletion request</strong>.</li><li>Include the email address used with the service and, if available, the Meta account or ad-account identifier. Do not email passwords or access tokens.</li><li>We will verify the request, delete or de-identify associated stored account data and tokens where applicable, and reply when processing is complete, subject to any legal retention requirements.</li></ol>
+<p>Questions about deletion can be sent to the same email address.</p>`;
