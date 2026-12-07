@@ -1350,7 +1350,7 @@ return server;
 // ======================================================
 
 async function main() {
-  const transportMode = process.env.MCP_TRANSPORT || "stdio";
+  const transportMode = process.env.MCP_TRANSPORT || "http";
 
   if (transportMode === "http") {
     const app = createMcpExpressApp({
