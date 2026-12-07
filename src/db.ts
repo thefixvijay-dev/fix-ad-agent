@@ -8,14 +8,14 @@ if (!connectionString) {
   throw new Error("DATABASE_URL is missing.");
 }
 
+// Render's internal Postgres URL uses the private network.
+// TLS is optional there; don't force certificate verification for its
+// self-signed internal certificate. External URLs should use sslmode=require.
 export const db = new Pool({
   connectionString,
   max: Number(process.env.DB_POOL_MAX || 5),
   connectionTimeoutMillis: 15000,
   idleTimeoutMillis: 30000,
-  ssl: process.env.NODE_ENV === "production"
-    ? { rejectUnauthorized: true }
-    : undefined,
 });
 
 db.on("error", (error) => {
