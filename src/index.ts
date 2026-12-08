@@ -1354,9 +1354,19 @@ async function main() {
   const transportMode = process.env.MCP_TRANSPORT || "http";
 
   if (transportMode === "http") {
+    const publicBaseUrl = new URL(process.env.PUBLIC_BASE_URL || "");
+    if (publicBaseUrl.protocol !== "https:" || !publicBaseUrl.hostname) {
+      throw new Error("PUBLIC_BASE_URL must be configured as an HTTPS origin before starting the HTTP server.");
+    }
+
     const app = createMcpExpressApp({
       host: "0.0.0.0",
+      allowedHosts: [publicBaseUrl.hostname],
     });
+
+    // Render terminates TLS and forwards one trusted proxy hop.
+    // This lets express-rate-limit safely identify the original client IP.
+    app.set("trust proxy", 1);
 
     mountMcpOAuth(app);
     app.get("/privacy", (_req, res) => res.type("html").send(legalPage("Privacy Policy", privacyPolicy)));
